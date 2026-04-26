@@ -20,12 +20,12 @@ from typing import Any, Callable, Optional, Union
 import jax
 from jax import lax
 from jax.core import AbstractValue
-from jax.core import Jaxpr
-from jax.core import JaxprEqn
-from jax.core import Literal
-from jax.core import Primitive
+from jax.extend.core import Jaxpr
+from jax.extend.core import JaxprEqn
+from jax.extend.core import Literal
+from jax.extend.core import Primitive
 from jax.core import ShapedArray
-from jax.core import Var
+from jax.extend.core import Var
 from jax.interpreters import ad
 import jax.numpy as jnp
 import numpy as np
@@ -1067,8 +1067,9 @@ def _zeros_like_j(
 ) -> jnp.ndarray:
   return jnp.zeros(cts_in.shape + invals[idx].shape, cts_in.dtype)  # pytype: disable=unsupported-operands  # always-use-return-annotations
 
-STRUCTURE_RULES[jax.interpreters.ad.zeros_like_p] = _eye_s
-JACOBIAN_RULES[jax.interpreters.ad.zeros_like_p] = _zeros_like_j
+from jax._src.ad_util import zeros_like_p as _zeros_like_p  # JAX>=0.10
+STRUCTURE_RULES[_zeros_like_p] = _eye_s
+JACOBIAN_RULES[_zeros_like_p] = _zeros_like_j
 
 
 def _transpose_s(

@@ -18,7 +18,12 @@
 
 __version__ = '0.6.6'
 
-from . import experimental
+# JAX>=0.9 removed jax.lib.xla_client which tf2jax (NT experimental dep) needs.
+# experimental TF backend is optional, so import it gracefully.
+try:
+    from . import experimental
+except ImportError:
+    experimental = None
 from . import predict
 from . import stax
 from ._src.batching import batch

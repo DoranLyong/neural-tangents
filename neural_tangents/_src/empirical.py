@@ -109,6 +109,7 @@ import warnings
 
 import jax
 from jax import core
+from jax.extend import core as core_ext  # JAX>=0.5: Primitive/Var/Jaxpr moved here
 from jax import eval_shape
 from jax import jacobian
 from jax import jvp
@@ -117,12 +118,12 @@ from jax import linear_transpose
 from jax import vjp
 from jax import vmap
 
-from jax.core import Jaxpr
-from jax.core import JaxprEqn
-from jax.core import Literal
+from jax.extend.core import Jaxpr
+from jax.extend.core import JaxprEqn
+from jax.extend.core import Literal
 from jax.core import ShapedArray
 from jax.core import Value
-from jax.core import Var
+from jax.extend.core import Var
 
 from jax.extend import linear_util as lu
 from jax.extend import source_info_util
@@ -139,8 +140,8 @@ from jax.tree_util import tree_reduce
 from jax.tree_util import tree_structure
 from jax.tree_util import tree_transpose
 from jax.tree_util import tree_unflatten
-from jax.util import safe_map as map
-from jax.util import safe_zip as zip
+from jax._src.util import safe_map as map
+from jax._src.util import safe_zip as zip
 
 import numpy as np
 
@@ -2250,7 +2251,7 @@ def _get_jacobian(
 
 
 def _write_cotangent(
-    prim: core.Primitive,
+    prim: core_ext.Primitive,
     ct_env: dict[Var, jnp.ndarray],
     v: Var,
     ct: Union[jnp.ndarray, Zero]
@@ -2281,7 +2282,7 @@ def _read_primal(
 
   a = v.aval
   if type(a) is core.DShapedArray:
-    shape = [env[d] if type(d) is core.Var else d for d in a.shape]
+    shape = [env[d] if type(d) is core_ext.Var else d for d in a.shape]
     a = a.update(shape=tuple(shape))
   return env.get(v, UndefinedPrimal(a))
 
